@@ -324,3 +324,151 @@ def ledger_csv(rows: list[dict]) -> str:
     for row in rows:
         writer.writerow({field: row.get(field, "") for field in LEDGER_FIELDS})
     return stream.getvalue()
+
+
+CHECKPOINTS = ("24h", "72h", "7d")
+_SNAPSHOT_FIELDS = {"channel", "item_id", "post_url", "checkpoint",
+                    "captured_at", "source", "metrics", "notes"}
+_SNAPSHOT_AT = re.compile(r"snapshot_at=([^;\s]+)")
+
+
+def _validate_snapshot(snapshot: Any) -> dict:
+    """Validate one metrics snapshot, fail closed.
+
+    A snapshot is numbers someone already read (for example off a public
+    post page) plus when they were read.  It carries no credentials and
+    triggers no network access; unknown fields are refused so secrets
+    cannot ride along into the ledger.
+    """
+    from datetime import datetime
+
+    if not isinstance(snapshot, dict):
+        raise ValueError("snapshot must be an object")
+    unknown = set(snapshot) - _SNAPSHOT_FIELDS
+    if unknown:
+        raise ValueError(f"unknown snapshot fields: {sorted(unknown)}")
+    channel = snapshot.get("channel")
+    if not isinstance(channel, str) or not channel.strip():
+        raise ValueError("snapshot channel is required")
+    item_id = snapshot.get("item_id", "")
+    post_url = snapshot.get("post_url", "")
+    if not (isinstance(item_id, str) and item_id.strip()) and not (
+            isinstance(post_url, str) and post_url.strip()):
+        raise ValueError("snapshot needs item_id or post_url to match a post")
+    checkpoint = snapshot.get("checkpoint")
+    if checkpoint not in CHECKPOINTS:
+        raise ValueError(f"checkpoint must be one of {CHECKPOINTS}")
+    captured_at = snapshot.get("captured_at")
+    if not isinstance(captured_at, str):
+        raise ValueError("captured_at (ISO 8601 with timezone) is required")
+    try:
+        parsed = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"captured_at is not ISO 8601: {captured_at!r}")
+    if parsed.tzinfo is None:
+        raise ValueError("captured_at must carry a timezone offset")
+    metrics = snapshot.get("metrics")
+    if not isinstance(metrics, dict) or not metrics:
+        raise ValueError("metrics must be a non-empty object")
+    unknown_metrics = set(metrics) - set(METRIC_FIELDS)
+    if unknown_metrics:
+        raise ValueError(f"unknown metric fields: {sorted(unknown_metrics)}")
+    clean = {}
+    for field, value in metrics.items():
+        if value is None:
+            continue  # unrecorded stays unknown, never zero
+        if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                or value < 0 or value != int(value):
+            raise ValueError(f"metric {field!r} must be an integer >= 0")
+        clean[field] = str(int(value))
+    if not clean:
+        raise ValueError("metrics has no recorded values")
+    source = snapshot.get("source", "")
+    notes = snapshot.get("notes", "")
+    for label, value in (("source", source), ("notes", notes)):
+        if not isinstance(value, str) or len(value) > 200 or "\n" in value:
+            raise ValueError(f"{label} must be a short single-line string")
+    return {"channel": channel.strip(), "item_id": str(item_id).strip(),
+            "post_url": str(post_url).strip(), "checkpoint": checkpoint,
+            "captured_at": parsed.isoformat(), "source": source.strip(),
+            "metrics": clean, "notes": notes.strip()}
+
+
+def _snapshot_key(row: dict) -> tuple:
+    match = _SNAPSHOT_AT.search(row.get("notes", "") or "")
+    return (row.get("channel", ""), row.get("item_id", ""),
+            row.get("post_url", ""), row.get("checkpoint", ""),
+            match.group(1) if match else "")
+
+
+def ingest_snapshots(path: Path, snapshots: Any, *,
+                     dry_run: bool = False) -> dict:
+    """Append captured-at metrics snapshots to the ledger, deduplicated.
+
+    Each snapshot must match a post already in the ledger (same channel
+    and item_id or post_url); identity fields (date, duration, topic,
+    format, hook) are copied from that post so ``pipeline analyze``
+    keeps reading one consistent format.  An exact re-ingest (same post,
+    checkpoint, captured_at and metrics) is skipped, not duplicated.
+    The same captured_at with different metrics is a conflict and the
+    whole batch is refused before anything is written.
+    """
+    if isinstance(snapshots, dict) and "snapshots" in snapshots:
+        snapshots = snapshots["snapshots"]
+    if isinstance(snapshots, dict):
+        snapshots = [snapshots]
+    if not isinstance(snapshots, list) or not snapshots:
+        raise ValueError("snapshots must be an object or a non-empty list")
+    validated = [_validate_snapshot(s) for s in snapshots]
+    ledger = read_ledger(path)
+    if not ledger:
+        raise ValueError("ledger is empty or missing; record the post first")
+    existing = {}
+    for row in ledger:
+        if _SNAPSHOT_AT.search(row.get("notes", "") or ""):
+            existing[_snapshot_key(row)] = row
+    planned, added, skipped = [], [], []
+    for snap in validated:
+        matches = [r for r in ledger
+                   if r.get("channel") == snap["channel"]
+                   and ((snap["item_id"] and r.get("item_id") == snap["item_id"])
+                        or (snap["post_url"]
+                            and r.get("post_url") == snap["post_url"]))]
+        if not matches:
+            raise ValueError(
+                f"no ledger post matches channel={snap['channel']!r} "
+                f"item_id={snap['item_id']!r} post_url={snap['post_url']!r}")
+        base = matches[-1]
+        note = f"snapshot_at={snap['captured_at']}"
+        if snap["source"]:
+            note += f"; source={snap['source']}"
+        if snap["notes"]:
+            note += f"; {snap['notes']}"
+        row = {field: base.get(field, "") for field in LEDGER_FIELDS}
+        for field in METRIC_FIELDS:
+            row[field] = snap["metrics"].get(field, "")
+        row["checkpoint"] = snap["checkpoint"]
+        row["notes"] = note
+        key = _snapshot_key(row)
+        prior = existing.get(key)
+        if prior is not None:
+            if all(prior.get(f, "") == row[f] for f in METRIC_FIELDS):
+                skipped.append({"item_id": row["item_id"],
+                                "checkpoint": snap["checkpoint"],
+                                "captured_at": snap["captured_at"],
+                                "reason": "duplicate"})
+                continue
+            raise ValueError(
+                f"conflicting metrics for {row['item_id']} "
+                f"{snap['checkpoint']} at {snap['captured_at']}; "
+                "refusing the whole batch")
+        existing[key] = row
+        planned.append(row)
+        added.append({"item_id": row["item_id"],
+                      "checkpoint": snap["checkpoint"],
+                      "captured_at": snap["captured_at"],
+                      "metrics": snap["metrics"]})
+    if not dry_run:
+        for row in planned:
+            append_ledger(path, row)
+    return {"added": added, "skipped": skipped, "dry_run": dry_run}

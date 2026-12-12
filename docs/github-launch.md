@@ -6,7 +6,7 @@ set from inside the repo; apply them once after the first push.
 ## Description (About)
 
 ```text
-Stop approving every agent action. Local, offline approval queue that classifies AI agent actions auto/batch/ask/deny and batches reversible work into one daily digest. Python stdlib only, vendor-neutral, MIT.
+A local approval queue for solo creators using multiple AI agents. Routine reads pass automatically. Review reversible edits in one daily digest, approve posts, payments and messages individually, and block credential access. Runs offline with Python 3.11+ and SQLite. No telemetry. MIT.
 ```
 
 ## Website
@@ -14,29 +14,27 @@ Stop approving every agent action. Local, offline approval queue that classifies
 Leave empty until there is a real landing page. A dead or unrelated
 link hurts trust more than an empty field.
 
-## Topics (max 20)
+## Topics (18, vendor-neutral on purpose)
 
 ```text
 ai-agents
-agent-safety
 human-in-the-loop
+agentic-ai
+multi-agent
+ai-safety
+agent-guardrails
 approval-workflow
-llm-tools
-ai-automation
+workflow-automation
+local-first
+offline-first
 developer-tools
 cli
 python
-offline-first
-local-first
-security
+sqlite
 audit-log
-workflow-automation
-solo-creator
-content-pipeline
-claude
-codex
-chatgpt
-open-source
+policy-engine
+zero-dependencies
+github-issues
 ```
 
 ## Social preview

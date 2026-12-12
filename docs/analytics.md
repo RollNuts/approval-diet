@@ -84,3 +84,52 @@ nothing here posts, spends, or touches a network.
 4. After a few weeks, topics with `medium`/`high` confidence and high
    save/share rates are the proven core; keep roughly one slot in five
    for an untested candidate so the core keeps being challenged.
+
+## Recording snapshots
+
+Numbers read off a public post page (or any dashboard) go in as a
+captured-at snapshot, so re-reading the same checkpoint never
+double-counts and the capture time stays attached to the numbers:
+
+```console
+python -m approval_diet pipeline snapshot LEDGER.csv SNAPSHOT.json
+```
+
+```json
+{"channel": "short-video", "item_id": "ep01", "checkpoint": "24h",
+ "captured_at": "2026-01-02T21:00:00+09:00", "source": "public-page",
+ "metrics": {"views": 1200, "likes": 90, "saves": 40,
+             "shares": 18, "comments": 6}}
+```
+
+The snapshot must match a post already in the ledger (same channel and
+`item_id` or `post_url`); date, duration and topic/format/hook are
+copied from that post. `checkpoint` is `24h`, `72h` or `7d`, and
+`captured_at` must be ISO 8601 with a timezone. A batch file
+(`{"snapshots": [...]}`) is validated as a whole before anything is
+written. Re-ingesting the exact same snapshot is skipped as a
+duplicate; the same capture time with different metrics is refused as
+a conflict. Unknown fields are rejected, so credentials cannot ride
+along into the ledger, and nothing here touches a network. Add
+`--dry-run` to preview without writing.
+
+## Converting a wide ledger
+
+If your existing ledger keeps one row per post with checkpoint
+metrics in columns (`views_24h`, `likes_24h`, `views_72h`, ...),
+convert it once instead of maintaining two formats:
+
+```console
+python -m approval_diet pipeline convert-wide WIDE.csv LEDGER.csv
+```
+
+Mapping: `platform`→`channel`, `ep`→`item_id`, `url`→`post_url`,
+`length_sec`→`duration_sec`, `date`/`topic`/`format`/`hook`/`notes`
+unchanged, and each `<metric>_<checkpoint>` column becomes that
+metric on a row for the checkpoint (24h/72h/7d). A checkpoint row is
+emitted only when a metric for it is recorded; a post with no
+metrics still gets one row with a blank checkpoint. Blank metrics
+stay blank, never zero. Columns with no target field are preserved
+in `notes` as `extra: key=value; ...`, not dropped. After
+conversion, keep the pipeline ledger as the single source of truth
+and append new numbers with `pipeline snapshot`.

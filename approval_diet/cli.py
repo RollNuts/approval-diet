@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import analytics, audit, digest, issues, pipeline, scopes
+from . import analytics, audit, digest, issues, pipeline, scopes, wide_ledger
 from .approvals import Approvals, Conflict
 from .common import read_json
 from .paths import local_path
@@ -81,6 +81,15 @@ def parser() -> Parser:
     analyze.add_argument("--recent", type=int, default=5,
                          help="recent posts penalized for topic repeats")
     analyze.add_argument("--format", choices=("json", "markdown"), default="json")
+    snapshot = command("snapshot", "append captured-at metrics snapshots to a ledger", group=pipe)
+    snapshot.add_argument("ledger", type=Path, metavar="LEDGER.csv")
+    snapshot.add_argument("snapshot", type=Path, metavar="SNAPSHOT.json")
+    convert = command("convert-wide", "convert a wide one-row-per-post ledger "
+                      "to the pipeline ledger format", group=pipe)
+    convert.add_argument("source", type=Path, metavar="WIDE.csv")
+    convert.add_argument("destination", type=Path, metavar="LEDGER.csv")
+    convert.add_argument("--overwrite", action="store_true",
+                         help="replace the destination if it exists")
     command("audit", "show structured audit events")
     command("stats", "show aggregate approval statistics")
     command("status", "inspect a request before consumption").add_argument("request_id")
@@ -148,6 +157,12 @@ def project_policy(root: Path) -> dict:
 def run_pipeline(args: argparse.Namespace) -> Any:
     if args.operation == "metrics":
         return pipeline.metrics_summary(pipeline.read_ledger(args.ledger))
+    if args.operation == "convert-wide":
+        return wide_ledger.convert_file(args.source, args.destination,
+                                        overwrite=args.overwrite)
+    if args.operation == "snapshot":
+        return pipeline.ingest_snapshots(
+            args.ledger, read_json(args.snapshot), dry_run=args.dry_run)
     if args.operation == "analyze":
         candidates = None
         if args.candidates:
