@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="1280" height="640" fill="#0d1117"/>
+<rect x="0" y="0" width="1280" height="8" fill="#3fb950"/>
+<text x="80" y="190" font-size="92" font-weight="700" fill="#e6edf3">approval-diet</text>
+<text x="80" y="268" font-size="40" fill="#8b949e">Stop approving every agent action.</text>
+<text x="80" y="322" font-size="40" fill="#8b949e">Review one digest a day.</text>
+<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="30">
+<rect x="80" y="400" width="210" height="64" rx="32" fill="#12261a"/><text x="118" y="442" fill="#3fb950">auto</text>
+<rect x="320" y="400" width="230" height="64" rx="32" fill="#12233a"/><text x="358" y="442" fill="#58a6ff">batch</text>
+<rect x="580" y="400" width="200" height="64" rx="32" fill="#2a2110"/><text x="618" y="442" fill="#d29922">ask</text>
+<rect x="810" y="400" width="210" height="64" rx="32" fill="#2d1416"/><text x="848" y="442" fill="#f85149">deny</text>
+</g>
+<text x="80" y="548" font-size="28" fill="#6e7681">Python stdlib only - offline - MIT - works with any AI agent</text>
+</svg>

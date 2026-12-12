@@ -1,0 +1,12 @@
+{
+  "action_id": "a102",
+  "task_id": "t10",
+  "action": "file.write",
+  "resources": [
+    "workspace/outline.md"
+  ],
+  "description": "Save the revised outline.",
+  "reversible": true,
+  "rollback": "Restore outline.md from the pre-write snapshot.",
+  "payload_sha256": "f717e47ee9c5a88ecdb0711c39d590a74b935b9817ebe60c43c680a01459af47"
+}

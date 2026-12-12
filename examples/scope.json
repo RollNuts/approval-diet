@@ -1,0 +1,9 @@
+{
+  "id": "local-edit",
+  "actions": ["file.write"],
+  "workspace": "./workspace",
+  "max_level": "batch",
+  "max_actions": 1,
+  "created_at": "2026-01-01T12:00:00Z",
+  "expires_at": "2026-01-01T12:15:00Z"
+}

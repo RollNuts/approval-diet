@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "default_level": "ask",
+  "wip_limit": 3,
+  "workspaces": [
+    "./workspace"
+  ],
+  "protected": [
+    "./workspace/private"
+  ],
+  "thresholds": {
+    "batch_at": 3,
+    "ask_at": 10,
+    "deny_at": 50
+  },
+  "rules": [
+    {
+      "id": "local-read",
+      "action": "file.read",
+      "scope": "./workspace",
+      "level": "auto"
+    },
+    {
+      "id": "local-test",
+      "action": "test.run",
+      "scope": "./workspace",
+      "level": "auto"
+    },
+    {
+      "id": "local-draft",
+      "action": "draft.create",
+      "scope": "./workspace",
+      "level": "auto"
+    },
+    {
+      "id": "reversible-edit",
+      "action": "file.write",
+      "scope": "./workspace",
+      "require_reversible": true,
+      "level": "batch"
+    },
+    {
+      "id": "public-publish",
+      "action": "publish.public",
+      "level": "ask"
+    },
+    {
+      "id": "outbound-message",
+      "action": "message.send",
+      "level": "ask"
+    },
+    {
+      "id": "spend",
+      "action": "payment.commit",
+      "level": "ask"
+    },
+    {
+      "id": "secret-disclosure",
+      "action": "credential.disclose",
+      "level": "deny"
+    }
+  ]
+}

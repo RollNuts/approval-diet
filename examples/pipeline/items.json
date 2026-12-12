@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "item_id": "ep01",
+      "media_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "duration_sec": 64.5,
+      "width": 1080,
+      "height": 1920,
+      "native_aspect": true,
+      "ai_generated": true,
+      "qc_passed": true,
+      "captions": {
+        "short-video": "A quiet minute in a floating city. AI-generated.",
+        "photo-feed": "A quiet minute in a floating city. AI-generated."
+      }
+    },
+    {
+      "item_id": "ep02-cropped",
+      "media_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "duration_sec": 64.5,
+      "width": 1080,
+      "height": 1920,
+      "native_aspect": false,
+      "ai_generated": true,
+      "qc_passed": true,
+      "captions": {
+        "short-video": "Cropped from landscape. AI-generated.",
+        "photo-feed": "Cropped from landscape. AI-generated."
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "task_id": "task-2",
+  "status": "waiting-approval",
+  "body": "---\napproval-level: ask\nrisk: high\nscope: review-only\nreversible: false\n---\nReview public release notes."
+}

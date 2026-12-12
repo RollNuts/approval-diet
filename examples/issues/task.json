@@ -1,0 +1,5 @@
+{
+  "task_id": "task-1",
+  "status": "in-progress",
+  "body": "---\napproval-level: batch\nrisk: low\nscope: local-workspace\nreversible: true\n---\nPrepare a local documentation draft."
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "channels": [
+    {
+      "name": "short-video",
+      "min_duration_sec": 61,
+      "aspect": "9:16",
+      "require_native_aspect": true,
+      "ai_label_required": true,
+      "caption_required": ["AI-generated"],
+      "caption_forbidden": ["REFERRAL-CODE-PLACEHOLDER"],
+      "visibility": "public"
+    },
+    {
+      "name": "photo-feed",
+      "min_duration_sec": 0,
+      "aspect": "9:16",
+      "require_native_aspect": true,
+      "ai_label_required": false,
+      "caption_required": ["AI-generated"],
+      "caption_forbidden": [],
+      "visibility": "public"
+    }
+  ]
+}

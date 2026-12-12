@@ -1,0 +1,12 @@
+{
+  "action_id": "a103",
+  "task_id": "t10",
+  "action": "file.write",
+  "resources": [
+    "workspace/checklist.md"
+  ],
+  "description": "Save the review checklist.",
+  "reversible": true,
+  "rollback": "Restore checklist.md from the pre-write snapshot.",
+  "payload_sha256": "23db98372cb1c0315ee0e08c18f4099a0cb6884074b3c45e719ce2d9c0bdf5b4"
+}

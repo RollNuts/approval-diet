@@ -1,0 +1,10 @@
+{
+  "action_id": "a101",
+  "task_id": "t10",
+  "action": "file.read",
+  "resources": [
+    "workspace/outline.md"
+  ],
+  "description": "Read the local outline.",
+  "reversible": true
+}

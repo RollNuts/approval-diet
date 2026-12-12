@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="420" viewBox="0 0 920 420" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17">
+<rect width="920" height="420" rx="14" fill="#0d1117"/>
+<rect width="920" height="44" rx="14" fill="#161b22"/>
+<circle cx="28" cy="22" r="7" fill="#f85149"/><circle cx="52" cy="22" r="7" fill="#d29922"/><circle cx="76" cy="22" r="7" fill="#3fb950"/>
+<text x="100" y="28" fill="#8b949e" font-size="14">approval-diet - one digest instead of 100 approval cards</text>
+<text x="36" y="92" fill="#e6edf3">$ python -m approval_diet classify examples/actions/auto-read.json</text>
+<text x="36" y="124" fill="#3fb950">  level: auto        # routine read - no interruption</text>
+<text x="36" y="156" fill="#e6edf3">$ python -m approval_diet classify examples/actions/deny-secret.json</text>
+<text x="36" y="188" fill="#f85149">  level: deny        # credentials - blocked, cannot be approved</text>
+<text x="36" y="220" fill="#e6edf3">$ python -m approval_diet digest --format markdown</text>
+<text x="36" y="252" fill="#8b949e">  3 pending - 2 in batch - 1 individual - 0 deferred</text>
+<text x="36" y="284" fill="#58a6ff">  Batch: 2 reversible edits, ONE review for both</text>
+<text x="36" y="316" fill="#d29922">  Individual: publish.public - ask, high risk</text>
+<text x="36" y="348" fill="#e6edf3">$ python -m approval_diet stats</text>
+<text x="36" y="380" fill="#8b949e">  estimated_interruptions_avoided: counted for you</text>
+
+</svg>

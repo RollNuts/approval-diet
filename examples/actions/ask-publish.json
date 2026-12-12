@@ -1,0 +1,11 @@
+{
+  "action_id": "a104",
+  "task_id": "t11",
+  "action": "publish.public",
+  "resources": [
+    "release-channel"
+  ],
+  "description": "Publish the approved release note.",
+  "reversible": false,
+  "payload_sha256": "1d2874bedd7f27d5b0bf291c40152cd987cb019660783b485b96096f343ea514"
+}

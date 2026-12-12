@@ -1,0 +1,14 @@
+{
+  "approval:auto": "0e8a16",
+  "approval:batch": "1d76db",
+  "approval:ask": "fbca04",
+  "approval:deny": "b60205",
+  "status:ready": "c2e0c6",
+  "status:in-progress": "0052cc",
+  "status:waiting-approval": "f9d0c4",
+  "status:blocked": "b60205",
+  "status:done": "0e8a16",
+  "risk:low": "c2e0c6",
+  "risk:medium": "fbca04",
+  "risk:high": "d93f0b"
+}
