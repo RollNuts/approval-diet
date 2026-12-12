@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import audit, digest, issues, pipeline, scopes
+from . import analytics, audit, digest, issues, pipeline, scopes
 from .approvals import Approvals, Conflict
 from .common import read_json
 from .paths import local_path
@@ -74,6 +74,13 @@ def parser() -> Parser:
     proposal.add_argument("--action-id", required=True)
     metrics = command("metrics", "summarize a metrics ledger CSV", group=pipe)
     metrics.add_argument("ledger", type=Path, metavar="LEDGER.csv")
+    analyze = command("analyze", "analyze likes/views and rank next topics", group=pipe)
+    analyze.add_argument("ledger", type=Path, metavar="LEDGER.csv")
+    analyze.add_argument("--candidates", type=Path, metavar="CANDIDATES.json",
+                         help="candidate topics to rank against history")
+    analyze.add_argument("--recent", type=int, default=5,
+                         help="recent posts penalized for topic repeats")
+    analyze.add_argument("--format", choices=("json", "markdown"), default="json")
     command("audit", "show structured audit events")
     command("stats", "show aggregate approval statistics")
     command("status", "inspect a request before consumption").add_argument("request_id")
@@ -141,6 +148,13 @@ def project_policy(root: Path) -> dict:
 def run_pipeline(args: argparse.Namespace) -> Any:
     if args.operation == "metrics":
         return pipeline.metrics_summary(pipeline.read_ledger(args.ledger))
+    if args.operation == "analyze":
+        candidates = None
+        if args.candidates:
+            raw = read_json(args.candidates)
+            candidates = raw.get("candidates") if isinstance(raw, dict) else raw
+        return analytics.analyze(pipeline.read_ledger(args.ledger),
+                                 candidates=candidates, recent=args.recent)
     config = pipeline.validate_config(read_json(args.config))
     if args.operation == "plan":
         raw = read_json(args.items)
@@ -215,6 +229,10 @@ def main(argv: list[str] | None = None) -> int:
             result = {"dry_run": True, "preview": result}
         elif args.command == "digest" and args.format == "markdown":
             print(digest.markdown(result), end="")
+            return 0
+        elif args.command == "pipeline" and getattr(args, "operation", "") == "analyze" \
+                and args.format == "markdown":
+            print(analytics.markdown(result), end="")
             return 0
         print(json.dumps(result, indent=2, allow_nan=False))
         return 0

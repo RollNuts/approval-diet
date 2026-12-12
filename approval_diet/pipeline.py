@@ -31,7 +31,10 @@ LEDGER_FIELDS = (
     "date", "channel", "item_id", "media_sha256", "duration_sec",
     "post_url", "views", "likes", "saves", "shares", "comments",
     "followers_delta", "checkpoint", "changed_variable", "notes",
+    # Topic metadata so analytics can learn what to make next.
+    "topic", "format", "hook",
 )
+LEGACY_LEDGER_FIELDS = LEDGER_FIELDS[:-3]
 METRIC_FIELDS = ("views", "likes", "saves", "shares", "comments", "followers_delta")
 
 
@@ -165,7 +168,10 @@ def read_ledger(path: Path) -> list[dict]:
     with path.open(newline="", encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
     for row in rows:
-        if set(row) != set(LEDGER_FIELDS):
+        if set(row) == set(LEGACY_LEDGER_FIELDS):
+            for field in LEDGER_FIELDS:
+                row.setdefault(field, "")
+        elif set(row) != set(LEDGER_FIELDS):
             raise ValueError("ledger header does not match the expected fields")
     return rows
 
@@ -175,12 +181,24 @@ def append_ledger(path: Path, row: dict) -> None:
     if unknown:
         raise ValueError(f"unknown ledger fields: {sorted(unknown)}")
     exists = path.is_file()
+    fields = LEDGER_FIELDS
+    if exists:
+        with path.open(newline="", encoding="utf-8") as stream:
+            header = next(csv.reader(stream), [])
+        if tuple(header) == LEGACY_LEDGER_FIELDS:
+            if any(row.get(f) for f in LEDGER_FIELDS[len(LEGACY_LEDGER_FIELDS):]):
+                raise ValueError(
+                    "ledger predates topic/format/hook columns; add those "
+                    "three columns to the header before recording them")
+            fields = LEGACY_LEDGER_FIELDS
+        elif tuple(header) != LEDGER_FIELDS:
+            raise ValueError("ledger header does not match the expected fields")
     with path.open("a", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=LEDGER_FIELDS)
+        writer = csv.DictWriter(stream, fieldnames=fields)
         if not exists:
             writer.writeheader()
         # Missing metrics stay blank. Never invent a number.
-        writer.writerow({field: row.get(field, "") for field in LEDGER_FIELDS})
+        writer.writerow({field: row.get(field, "") for field in fields})
 
 
 def already_posted(ledger: list[dict], channel: str, item: dict) -> bool:
@@ -269,7 +287,7 @@ def metric_rates(row: dict) -> dict:
 
     views = number("views")
     rates = {}
-    for field in ("saves", "shares", "followers_delta"):
+    for field in ("likes", "saves", "shares", "comments", "followers_delta"):
         value = number(field)
         rates[f"{field}_rate"] = (
             value / views if views and value is not None else None)

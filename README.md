@@ -1,15 +1,28 @@
 # approval-diet
 
-**Stop approving every agent action. Review one digest a day.**
+**One daily review for AI edits. You decide what goes live.**
 
 [![tests](https://github.com/RollNuts/approval-diet/actions/workflows/tests.yml/badge.svg)](https://github.com/RollNuts/approval-diet/actions/workflows/tests.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
-[![stdlib only](https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen.svg)](#)
-[![offline](https://img.shields.io/badge/network-none-lightgrey.svg)](#)
-[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/RollNuts/approval-diet?style=social)](https://github.com/RollNuts/approval-diet/stargazers)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Runtime](https://img.shields.io/badge/runtime-stdlib%20only-0F766E)
+![Telemetry](https://img.shields.io/badge/telemetry-none-475569)
+[![License](https://img.shields.io/badge/license-MIT-2563EB)](LICENSE)
 
 ![approval-diet demo](assets/demo.png)
+
+## Five actions. Two human decisions.
+
+```text
+  Read outline.md           AUTO    Authorized
+  Edit outline.md           BATCH   ┐
+  Edit checklist.md         BATCH   ┘ One review
+  Publish release note      ASK     Waiting for you
+  Access credentials        DENY    Blocked
+```
+
+Approve both edits together. Publishing still needs your permission.
+Fixing three typos shouldn't interrupt you three times — publishing
+the draft should.
 
 You gave your AI agents permission to work, and now they ask you to
 approve *everything* — every file read, every draft, every test run.
@@ -52,12 +65,14 @@ publication held for individual review. That is the whole idea:
 
 ## Why not just…
 
-| Approach | Problem |
-| --- | --- |
-| Approve everything | You become the bottleneck; you start rubber-stamping |
-| Auto-approve everything | One bad publish or leaked secret costs more than a year of clicks |
-| Per-tool permission settings | Every agent has different switches; none of them batch |
-| **approval-diet** | One vendor-neutral queue, risk floors, one-shot authorizations, audit log |
+| Scenario | Approve everything | YOLO mode | approval-diet |
+| --- | --- | --- | --- |
+| Read workspace files | Every time | Unchecked | Automatic |
+| Make 10 reversible edits | 10 reviews | Unchecked | 1 batch review |
+| Publish a post | Individual review | Unchecked | Individual review |
+| Spend money | Individual review | Unchecked | Individual review |
+| Access credentials | Manual decision | Unchecked | Blocked |
+| Reuse an approval | Depends on setup | Unchecked | Rejected |
 
 ## Highlights
 
@@ -75,7 +90,12 @@ publication held for individual review. That is the whole idea:
 - **Content pipeline module** — channel rules as data, mechanical QC
   gates, duplicate refusal, and posting as an ordinary `publish.public`
   proposal. Bring your own platform adapter.
-- **76 offline tests**, CI on Ubuntu + Windows, Python 3.11 / 3.13.
+- **Engagement analytics** — likes/views/saves/shares from the pipeline
+  ledger become rates (not raw likes), per-topic/format/hook rankings
+  with small-sample shrinkage, and an explainable next-topic shortlist
+  with an exploration bonus for untested ideas and a diversity penalty
+  for repeats. `pipeline analyze LEDGER.csv --candidates CANDIDATES.json`
+- **88 offline tests**, CI on Ubuntu + Windows, Python 3.11 / 3.13.
 
 ## 日本語で一言
 
@@ -281,13 +301,17 @@ The local `.github/` scaffolding includes four issue templates, a label catalog,
 
 ## Content pipeline
 
-`pipeline plan|proposal|metrics` generalizes a daily posting routine:
+`pipeline plan|proposal|metrics|analyze` generalizes a daily posting routine:
 channel rules (duration floor, aspect, native-aspect requirement, AI
 label, caption rules) are configuration, items pass mechanical QC
 gates, duplicates are refused against a metrics ledger, and posting is
 an ordinary `publish.public` proposal through the approval flow. The
 module never posts or holds credentials; a trusted platform adapter
 consumes the authorized proposal. [Pipeline guide](docs/pipeline.md)
+`pipeline analyze` reads the same ledger's views/likes/saves/shares and
+ranks topics, formats and hooks by rate, then scores candidate next
+topics with exploration and diversity corrections, so the next post is
+chosen from evidence instead of habit. [Analytics guide](docs/analytics.md)
 
 ## Statistics
 

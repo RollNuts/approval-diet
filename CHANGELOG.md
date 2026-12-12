@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Engagement analytics (`pipeline analyze`): like/save/share/comment/
+  follower rates from the metrics ledger, per-topic/format/hook/channel
+  rankings with small-sample shrinkage and confidence labels, trend,
+  and a next-topic shortlist with UCB-style exploration bonus and a
+  diversity penalty for recent repeats. Ledger gains `topic`, `format`
+  and `hook` columns; legacy ledgers still read. 12 new tests (88 total).
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

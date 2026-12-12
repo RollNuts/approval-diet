@@ -1,0 +1,6 @@
+{"candidates": [
+  {"topic": "magic-city", "format": "flythrough", "hook": "first-frame-landmark"},
+  {"topic": "dragon-battle", "format": "flythrough", "hook": "roar-opening"},
+  {"topic": "underwater-city", "format": "flythrough", "hook": "first-frame-landmark"},
+  {"topic": "cooking", "format": "fixed-camera", "hook": "question"}
+]}
